@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat Alleanza Multilingua</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Chat Alleanza Multilingua</h2>
+
+  <div style="margin-bottom: 10px;">
+    <input id="nickname" type="text" readonly placeholder="Giocatore" style="width: 130px;">
+    <select id="stanza"></select>
+    <button id="btn-nuova-stanza" type="button">+ Nuova Stanza</button>
+    <label style="margin-left: 8px;">Io parlo:
+      <select id="miaLingua">
+        <option value="it">Italiano</option>
+        <option value="en">Inglese</option>
+        <option value="es">Spagnolo</option>
+        <option value="fr">Francese</option>
+      </select>
+    </label>
+  </div>
+  
+  <div id="barraEmoji" style="margin-bottom: 6px;"></div>
+
+  <div id="chatBox" style="height: 280px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 8px;"></div>
+
+  <div style="display: flex; gap: 6px;">
+    <input id="msgInput" type="text" placeholder="Scrivi un messaggio..." style="flex: 1; width: 100%; min-width: 250px; padding: 8px;">
+    <button id="btnInvia" type="button" style="padding: 8px 16px; width: auto;">Invia</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+  <script src="traduttore.js"></script>
+  <script src="emoji.js"></script>
+</body>
+</html>
