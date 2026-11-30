@@ -3,7 +3,7 @@ const cacheTraduzioni = {}; // Memoria locale per risposte istantanee
 async function traduciTesto(testo, daLingua, aLingua) {
   if (daLingua === aLingua) return testo;
   // Se non ci sono lettere da tradurre (es. solo emoji o slang), restituisce subito
-  if (!/[a-zA-ZÀ-ÿ]/.test(testo.replace(/__T\d+__/g, ""))) return testo;
+  if (!/\p{L}/u.test(testo.replace(/__T\d+__/g, ""))) return testo;
   
   // Controlla se abbiamo già tradotto questa identica frase
   const chiave = daLingua + "_" + aLingua + "_" + testo.toLowerCase();

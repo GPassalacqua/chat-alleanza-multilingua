@@ -54,10 +54,7 @@ function mostraFinestraStanza(soloCambioStanza = false) {
       <input id="reg-nome" type="text" maxlength="15" placeholder="Es. LordMarco" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
       <label style="display:block; margin-bottom:4px;">Lingua che parli:</label>
       <select id="reg-lingua" style="width:100%; padding:8px; margin-bottom:12px;">
-        <option value="it">Italiano</option>
-        <option value="en">Inglese</option>
-        <option value="es">Spagnolo</option>
-        <option value="fr">Francese</option>
+        ${generaOpzioniLingueHTML()}
       </select>
     `;
 
@@ -86,6 +83,14 @@ function mostraFinestraStanza(soloCambioStanza = false) {
   document.body.appendChild(overlay);
   aggiornaTendineStanze();
 
+  const regL = document.getElementById("reg-lingua");
+  if (regL) {
+    regL.value = mioProfilo.lingua;
+    regL.addEventListener("change", () => {
+      if (regL.value === "__ALTRO__") gestisciSceltaAltraLingua(regL, mioProfilo.lingua);
+    });
+  }
+ 
   overlay.querySelectorAll('input[name="modo-stanza"]').forEach((radio) => {
     radio.addEventListener("change", (e) => {
       const isNuova = e.target.value === "nuova";
@@ -266,7 +271,12 @@ if (selectStanza) {
 
 if (selectLingua) {
   selectLingua.addEventListener("change", (e) => {
-    mioProfilo.lingua = e.target.value;
+    let scelta = e.target.value;
+    if (scelta === "__ALTRO__") {
+      scelta = gestisciSceltaAltraLingua(selectLingua, mioProfilo.lingua);
+      if (!scelta) return;
+    }
+    mioProfilo.lingua = scelta;
     if (mioProfilo.registrato) socket.emit("cambia_lingua", mioProfilo.lingua);
   });
 }
@@ -326,6 +336,7 @@ socket.on("nuovo_sussurro", async (pacchetto) => {
   aggiungiRiga(`[Sussurro da ${pacchetto.mittente}]`, tradotto, pacchetto.testoUniversale, true, pacchetto.mittenteId, pacchetto.mittente);
 });
 
+let audioAttivo = localStorage.getItem("audioChatAttivo") !== "0";
 function suonaNotifica(isSussurro = false) {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -466,6 +477,9 @@ if (inputMessaggio) {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  aggiornaEtichettaIoParlo();
+  popolaSelectLingue(mioProfilo.lingua);
+
   let boxUtenti = document.getElementById("utenti-online");
   if (!boxUtenti && boxChat) {
     boxUtenti = document.createElement("div");
@@ -485,6 +499,18 @@ window.addEventListener("DOMContentLoaded", () => {
       applicaTema();
     });
     btnNuovaStanza.parentNode.insertBefore(btnTema, btnNuovaStanza.nextSibling);
+        const btnAudio = document.createElement("button");
+    btnAudio.id = "btn-audio-chat";
+    btnAudio.type = "button";
+    btnAudio.style.marginLeft = "6px";
+    btnAudio.textContent = audioAttivo ? "Audio ON" : "Muto";
+    btnAudio.addEventListener("click", () => {
+      audioAttivo = !audioAttivo;
+      localStorage.setItem("audioChatAttivo", audioAttivo ? "1" : "0");
+      btnAudio.textContent = audioAttivo ? "Audio ON" : "Muto";
+      if (audioAttivo) suonaNotifica(false);
+    });
+    btnTema.parentNode.insertBefore(btnAudio, btnTema.nextSibling);
   }
 
   if (boxChat && !document.getElementById("banner-ordini")) {
