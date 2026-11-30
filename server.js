@@ -36,9 +36,56 @@ function aggiornaUtentiStanza(stanza) {
   }
 }
 
+let lingueExtraServer = new Array();
+const GIST_ID = process.env.GIST_ID || "";
+const GH_TOKEN = process.env.GH_TOKEN || "";
+const API_GIST = "https://" + "api" + String.fromCharCode(46) + "github" + String.fromCharCode(46) + "com/gists/" + GIST_ID;
+
+async function caricaLingueDB() {
+  if (!GIST_ID) return;
+  try {
+    const r = await fetch(API_GIST);
+    const dati = await r.json();
+    const testo = dati.files && dati.files["lingue.json"] ? dati.files["lingue.json"].content : "";
+    const lista = JSON.parse(testo);
+    if (Array.isArray(lista)) lingueExtraServer = lista;
+  } catch (e) { console.log("Errore caricamento lingue:", e.message); }
+}
+
+async function salvaLingueDB() {
+  if (!GIST_ID || !GH_TOKEN) return;
+  try {
+    await fetch(API_GIST, {
+      method: "PATCH",
+      headers: {
+        "Authorization": "Bearer " + GH_TOKEN,
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "ChatAlleanza",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ files: { "lingue.json": { content: JSON.stringify(lingueExtraServer) } } })
+    });
+  } catch (e) { console.log("Errore salvataggio lingue:", e.message); }
+}
+
+caricaLingueDB();
+
 io.on("connection", (socket) => {
   let ultimoInvio = 0;
   inviaListaStanze(socket);
+  socket.emit("aggiorna_lingue_extra", lingueExtraServer);
+
+  socket.on("nuova_lingua_globale", (dati) => {
+    if (!dati || !dati.code || !dati.nome) return;
+    const code = String(dati.code).trim().toLowerCase();
+    const nome = String(dati.nome).trim().slice(0, 25);
+    if (!/^[a-z]{2,5}$/.test(code) || !nome) return;
+    if (!lingueExtraServer.some((l) => l.code === code)) {
+      lingueExtraServer.push({ code, nome });
+      io.emit("aggiorna_lingue_extra", lingueExtraServer);
+      salvaLingueDB();
+    }
+  });
 
   socket.on("registra_e_entra", ({ nome, lingua, stanza, password, creaNuova }) => {
     const nomeOk = (nome || "Anonimo").trim().slice(0, 15) || "Anonimo";
