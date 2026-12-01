@@ -86,7 +86,8 @@ io.on("connection", (socket) => {
     const code = String(dati.code).trim().toLowerCase();
     const nome = String(dati.nome).trim().slice(0, 25);
     if (!/^[a-z]{2,5}$/.test(code) || !nome) return;
-    if (!lingueExtraServer.some((l) => l.code === code)) {
+    const nomeNorm = nome.toLowerCase();
+    if (!lingueExtraServer.some((l) => l.code === code || l.nome.toLowerCase() === nomeNorm)) {
       lingueExtraServer.push({ code, nome });
       io.emit("aggiorna_lingue_extra", lingueExtraServer);
       salvaLingueDB();
