@@ -1,3 +1,5 @@
+/* Lingue.js */
+
 const fcp = (...c) => String.fromCodePoint(...c);
 
 const ETICHETTE_PARLO = {
@@ -28,6 +30,24 @@ const LINGUE_BASE = new Array(
   { code: "ko", nome: fcp(0xD55C, 0xAD6D, 0xC5B4) }
 );
 
+let lingueCondiviseServer = new Array();
+
+function collegaSocketLingue() {
+  if (typeof socket !== "undefined") {
+    socket.on("aggiorna_lingue_extra", (lista) => {
+      if (Array.isArray(lista)) {
+        lingueCondiviseServer = lista;
+        const sel = document.getElementById("miaLingua");
+        popolaSelectLingue(sel ? sel.value : null);
+      }
+    });
+  } else {
+    setTimeout(collegaSocketLingue, 200);
+  }
+}
+collegaSocketLingue();
+
+
 function aggiornaEtichettaIoParlo() {
   const langBrowser = (navigator.language || "it").slice(0, 2).toLowerCase();
   const testo = ETICHETTE_PARLO[langBrowser] || ETICHETTE_PARLO.en;
@@ -36,18 +56,21 @@ function aggiornaEtichettaIoParlo() {
   const label = document.querySelector('label[for="miaLingua"]') || sel.previousElementSibling;
   if (label && label.tagName === "LABEL") {
     label.textContent = testo;
-  } else if (sel.previousSibling && sel.previousSibling.nodeType === 3) {
-    sel.previousSibling.textContent = " " + testo + " ";
   }
 }
 
 function ottieniElencoLingue() {
-  let extra = new Array();
+  let locali = new Array();
   try {
     const salvate = JSON.parse(localStorage.getItem("lingueExtraChat"));
-    if (Array.isArray(salvate)) extra = salvate;
+    if (Array.isArray(salvate)) locali = salvate;
   } catch {}
-  return LINGUE_BASE.concat(extra);
+  const unite = LINGUE_BASE.concat(lingueCondiviseServer, locali);
+  const uniche = new Array();
+  unite.forEach((l) => {
+    if (l && l.code && !uniche.some((u) => u.code === l.code)) uniche.push(l);
+  });
+  return uniche;
 }
 
 function generaOpzioniLingueHTML() {
@@ -58,7 +81,8 @@ function generaOpzioniLingueHTML() {
 
 function popolaSelectLingue(linguaAttuale) {
   const html = generaOpzioniLingueHTML();
-  ["miaLingua", "reg-lingua"].forEach((id) => {
+  const listaId = new Array("miaLingua", "reg-lingua");
+  listaId.forEach((id) => {
     const el = document.getElementById(id);
     if (el) {
       el.innerHTML = html;
@@ -74,12 +98,15 @@ function gestisciSceltaAltraLingua(selectEl, fallback) {
     return null;
   }
   const c = code.trim().toLowerCase();
-  const nome = prompt("Nome della lingua (es. Svenska):", c.toUpperCase()) || c.toUpperCase();
+  const nome = (prompt("Nome della lingua (es. Svenska):", c.toUpperCase()) || c.toUpperCase()).trim();
   let extra = new Array();
   try { extra = JSON.parse(localStorage.getItem("lingueExtraChat")) || new Array(); } catch {}
   if (!ottieniElencoLingue().some((l) => l.code === c)) {
-    extra.push({ code: c, nome: nome.trim() });
+    extra.push({ code: c, nome });
     localStorage.setItem("lingueExtraChat", JSON.stringify(extra));
+  }
+  if (window.socket) {
+    window.socket.emit("nuova_lingua_globale", { code, nome });
   }
   popolaSelectLingue(c);
   return c;

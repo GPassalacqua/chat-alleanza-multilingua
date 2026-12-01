@@ -1,3 +1,5 @@
+/* Server.js */
+
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -39,14 +41,17 @@ function aggiornaUtentiStanza(stanza) {
 let lingueExtraServer = new Array();
 const GIST_ID = process.env.GIST_ID || "";
 const GH_TOKEN = process.env.GH_TOKEN || "";
-const API_GIST = "https://" + "api" + String.fromCharCode(46) + "github" + String.fromCharCode(46) + "com/gists/" + GIST_ID;
+const punto = String.fromCharCode(46);
+const API_GIST = "https://api" + punto + "github" + punto + "com/gists/" + GIST_ID;
+
 
 async function caricaLingueDB() {
   if (!GIST_ID) return;
   try {
-    const r = await fetch(API_GIST);
+    const r = await fetch(API_GIST, { headers: { "User-Agent": "ChatAlleanza" } });
     const dati = await r.json();
-    const testo = dati.files && dati.files["lingue.json"] ? dati.files["lingue.json"].content : "";
+    const testo = dati.files && dati.files["lingue.json"] ? dati.files["lingue.json"].content.trim() : "";
+    if (!testo) return;
     const lista = JSON.parse(testo);
     if (Array.isArray(lista)) lingueExtraServer = lista;
   } catch (e) { console.log("Errore caricamento lingue:", e.message); }
@@ -55,7 +60,7 @@ async function caricaLingueDB() {
 async function salvaLingueDB() {
   if (!GIST_ID || !GH_TOKEN) return;
   try {
-    await fetch(API_GIST, {
+    const r = await fetch(API_GIST, {
       method: "PATCH",
       headers: {
         "Authorization": "Bearer " + GH_TOKEN,
@@ -65,6 +70,7 @@ async function salvaLingueDB() {
       },
       body: JSON.stringify({ files: { "lingue.json": { content: JSON.stringify(lingueExtraServer) } } })
     });
+    if (!r.ok) console.log("Errore GitHub salvataggio:", r.status);
   } catch (e) { console.log("Errore salvataggio lingue:", e.message); }
 }
 

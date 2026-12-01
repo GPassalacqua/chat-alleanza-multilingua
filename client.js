@@ -1,4 +1,8 @@
+/* Client.js */
+
 const socket = io();
+window.socket = socket;
+
 
 let mioProfilo = {
   registrato: false,
