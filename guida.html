@@ -26,8 +26,6 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 10px;
     }
     a.btn-back {
       background: #3b82f6;
@@ -39,20 +37,6 @@
       font-size: 0.95rem;
     }
     a.btn-back:hover { background: #2563eb; }
-    .lang-switch button {
-      background: #334155;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .lang-switch button.active {
-      background: #10b981;
-      color: #0f172a;
-      border-color: #10b981;
-    }
     h1 { margin-top: 0; font-size: 1.6rem; color: #38bdf8; }
     h2 { font-size: 1.15rem; color: #34d399; margin-top: 22px; margin-bottom: 8px; }
     ul { padding-left: 20px; margin: 0; }
@@ -65,85 +49,41 @@
       margin-top: 22px;
       font-size: 0.95rem;
     }
-    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="top-bar">
-      <a href="index.html" class="btn-back">? Torna alla Chat</a>
-      <div class="lang-switch">
-        <button id="btn-it" class="active" onclick="setLang('it')">???? Italiano</button>
-        <button id="btn-en" onclick="setLang('en')">???? English</button>
-      </div>
+      <a href="index.html" class="btn-back" data-ui>Torna alla Chat</a>
     </div>
 
-    <!-- CONTENUTO ITALIANO -->
-    <div id="content-it">
-      <h1>Come funziona Chat Alleanza Multilingua</h1>
-      <p>Questa chat permette a giocatori e utenti di tutto il mondo di comunicare in tempo reale: <strong>tu scrivi nella tua lingua</strong> e ogni partecipante legge i messaggi <strong>tradotti automaticamente nella propria</strong>.</p>
+    <h1 data-ui>Come funziona Chat Alleanza Multilingua</h1>
+    <p data-ui>Questa chat permette a giocatori e utenti di tutto il mondo di comunicare in tempo reale: tu scrivi nella tua lingua e ogni partecipante legge i messaggi tradotti automaticamente nella propria.</p>
 
-      <h2>1. Accesso e scelta della lingua</h2>
-      <ul>
-        <li><strong>Scegli il tuo Nickname:</strong> inserisci il nome con cui vuoi apparire agli altri utenti.</li>
-        <li><strong>Imposta "Io parlo":</strong> seleziona la tua lingua dal menu a tendina. Tutti i messaggi in arrivo verranno tradotti in quella lingua.</li>
-      </ul>
+    <h2 data-ui>1. Accesso e scelta della lingua</h2>
+    <ul>
+      <li data-ui>Scegli il tuo Nickname: inserisci il nome con cui vuoi apparire agli altri utenti.</li>
+      <li data-ui>Imposta la tua lingua: seleziona la lingua che parli dal menu a tendina. Tutti i messaggi in arrivo verranno tradotti in quella lingua.</li>
+    </ul>
 
-      <h2>2. Aggiungere una nuova lingua</h2>
-      <ul>
-        <li>Se la tua lingua non è nell'elenco, seleziona l'opzione <strong>+ Aggiungi lingua (ISO)...</strong> in fondo al menu.</li>
-        <li>Inserisci il <strong>codice ISO a 2 lettere</strong> (es. <code>pt</code> per Portoghese, <code>ja</code> per Giapponese, <code>ar</code> per Arabo) e il nome della lingua.</li>
-        <li>La lingua viene salvata sul server e diventa subito disponibile per tutti gli utenti.</li>
-      </ul>
+    <h2 data-ui>2. Aggiungere una nuova lingua</h2>
+    <ul>
+      <li data-ui>Se la tua lingua non compare nell'elenco, seleziona l'opzione per aggiungere una nuova lingua ISO in fondo al menu.</li>
+      <li data-ui>Inserisci il codice ISO a 2 lettere (esempio: pt per Portoghese, ja per Giapponese, ar per Arabo) e il nome della lingua.</li>
+      <li data-ui>La lingua viene salvata sul server e diventa subito disponibile per tutti gli utenti.</li>
+    </ul>
 
-      <h2>3. Stanze pubbliche e private</h2>
-      <ul>
-        <li><strong>Stanza Generale:</strong> è la chat principale aperta a tutti.</li>
-        <li><strong>+ Nuova Stanza:</strong> puoi creare una stanza dedicata alla tua squadra o alleanza, anche protetta da <strong>password</strong> (contrassegnata dal lucchetto ??).</li>
-      </ul>
+    <h2 data-ui>3. Stanze pubbliche e private</h2>
+    <ul>
+      <li data-ui>Stanza Generale: è la chat principale aperta a tutti i giocatori.</li>
+      <li data-ui>Nuova Stanza: puoi creare una stanza dedicata alla tua squadra o alleanza, anche protetta da password.</li>
+    </ul>
 
-      <div class="box-tip">
-        <strong>?? Consiglio:</strong> Scrivi frasi chiare e senza abbreviazioni troppo strette (es. evita "cmq" o "xké"): la traduzione automatica sarà molto più precisa per i tuoi alleati!
-      </div>
-    </div>
-
-    <!-- CONTENUTO INGLESE -->
-    <div id="content-en" class="hidden">
-      <h1>How Multilingual Alliance Chat Works</h1>
-      <p>This chat allows players and users worldwide to communicate in real time: <strong>you write in your own language</strong>, and everyone reads messages <strong>automatically translated into theirs</strong>.</p>
-
-      <h2>1. Getting Started & Language Selection</h2>
-      <ul>
-        <li><strong>Choose your Nickname:</strong> enter the name other users will see.</li>
-        <li><strong>Set "I speak":</strong> pick your language from the dropdown menu. All incoming messages will be translated into that language.</li>
-      </ul>
-
-      <h2>2. Adding a New Language</h2>
-      <ul>
-        <li>If your language isn't listed, select <strong>+ Add language (ISO)...</strong> at the bottom of the menu.</li>
-        <li>Enter the <strong>2-letter ISO code</strong> (e.g., <code>pt</code> for Portuguese, <code>ja</code> for Japanese, <code>ar</code> for Arabic) and the language name.</li>
-        <li>The new language is saved globally and becomes immediately available to everyone.</li>
-      </ul>
-
-      <h2>3. Public & Private Rooms</h2>
-      <ul>
-        <li><strong>General Room:</strong> the main open chat for all users.</li>
-        <li><strong>+ New Room:</strong> create a dedicated room for your team or alliance, optionally protected with a <strong>password</strong> (marked with ??).</li>
-      </ul>
-
-      <div class="box-tip">
-        <strong>?? Tip:</strong> Use clear sentences and avoid heavy slang or text abbreviations: automatic translation will be much more accurate for your teammates!
-      </div>
+    <div class="box-tip" data-ui>
+      Consiglio: scrivi frasi chiare e senza abbreviazioni troppo strette, così la traduzione automatica sarà molto più precisa per i tuoi alleati!
     </div>
   </div>
 
-  <script>
-    function setLang(lang) {
-      document.getElementById("content-it").classList.toggle("hidden", lang !== "it");
-      document.getElementById("content-en").classList.toggle("hidden", lang !== "en");
-      document.getElementById("btn-it").classList.toggle("active", lang === "it");
-      document.getElementById("btn-en").classList.toggle("active", lang === "en");
-    }
-  </script>
+  <script src="ui-traduttore.js"></script>
 </body>
 </html>

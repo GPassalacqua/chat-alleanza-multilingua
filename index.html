@@ -8,15 +8,15 @@
 </head>
 <body>
   <div class="box">
-    <h2>Chat Alleanza Multilingua</h2>
+    <h2 data-ui>Chat Alleanza Multilingua</h2>
 
     <div style="margin-bottom: 8px;">
       <select id="stanza"></select>
-      <button id="btn-nuova-stanza" type="button" style="width:auto; padding:6px 10px;">+ Nuova Stanza</button>
-      <a href="guida.html" style="color: #38bdf8; text-decoration: none; font-size: 0.9rem; margin-left: 10px;">&#128214; Guida / Help</a>
+      <button id="btn-nuova-stanza" type="button" style="width:auto; padding:6px 10px;" data-ui>+ Nuova Stanza</button>
+      <a href="guida.html" style="color: #38bdf8; text-decoration: none; font-size: 0.9rem; margin-left: 10px;">&#128214; <span data-ui>Guida</span></a>
     </div>
 
-    <label for="miaLingua">Io parlo:</label>
+    <label for="miaLingua" data-ui>Io parlo:</label>
     <select id="miaLingua">
       <option value="it">Italiano</option>
       <option value="en">Inglese</option>
@@ -28,13 +28,14 @@
     <div id="barraEmoji" style="margin-bottom: 6px;"></div>
 
     <div style="display:flex; gap:6px;">
-      <input id="msgInput" type="text" placeholder="Scrivi un messaggio..." style="margin-bottom:0;">
-      <button id="btnInvia" type="button" style="width:auto; padding:8px 16px;">Invia</button>
+      <input id="msgInput" type="text" data-ui-ph placeholder="Scrivi un messaggio..." style="margin-bottom:0;">
+      <button id="btnInvia" type="button" style="width:auto; padding:8px 16px;" data-ui>Invia</button>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="lingue.js"></script>
+  <script src="ui-traduttore.js"></script>
   <script src="client.js"></script>
   <script src="traduttore.js"></script>
   <script src="emoji.js"></script>
