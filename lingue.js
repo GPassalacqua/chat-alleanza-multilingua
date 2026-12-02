@@ -36,7 +36,10 @@ function collegaSocketLingue() {
   if (typeof socket !== "undefined") {
     socket.on("aggiorna_lingue_extra", (lista) => {
       if (Array.isArray(lista)) {
-        lingueCondiviseServer = lista;
+        lingueCondiviseServer = lista.map((l) => ({
+          code: String(l.code || "").trim().toLowerCase(),
+          nome: String(l.nome || "").trim()
+        }));
         const sel = document.getElementById("miaLingua");
         popolaSelectLingue(sel ? sel.value : null);
       }
@@ -68,7 +71,13 @@ function ottieniElencoLingue() {
   const unite = LINGUE_BASE.concat(lingueCondiviseServer, locali);
   const uniche = new Array();
   unite.forEach((l) => {
-    if (l && l.code && !uniche.some((u) => u.code === l.code)) uniche.push(l);
+    if (l && l.code) {
+      const cleanCode = String(l.code).trim().toLowerCase();
+      const cleanNome = String(l.nome || cleanCode.toUpperCase()).trim();
+      if (cleanCode && !uniche.some((u) => u.code === cleanCode)) {
+        uniche.push({ code: cleanCode, nome: cleanNome });
+      }
+    }
   });
   return uniche;
 }
@@ -106,7 +115,7 @@ function gestisciSceltaAltraLingua(selectEl, fallback) {
     localStorage.setItem("lingueExtraChat", JSON.stringify(extra));
   }
   if (window.socket) {
-    window.socket.emit("nuova_lingua_globale", { code, nome });
+    window.socket.emit("nuova_lingua_globale", { code: c, nome });
   }
   popolaSelectLingue(c);
   return c;
