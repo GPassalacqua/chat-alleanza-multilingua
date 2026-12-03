@@ -1,5 +1,4 @@
-/* Server.js */
-
+/* Server.js - Parte 1 */
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -7,6 +6,8 @@ const { Server } = require("socket.io");
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+
+const AVATAR_DEFAULT = String.fromCodePoint(0x1F91D);
 
 app.use(express.static(__dirname));
 
@@ -27,7 +28,7 @@ function aggiornaUtentiStanza(stanza) {
   const presenti = new Array();
   for (const u of utentiConnessi.values()) {
     if (u.stanza === stanza) {
-      presenti.push({ id: u.id, nome: u.nome, lingua: u.lingua });
+      presenti.push({ id: u.id, nome: u.nome, lingua: u.lingua, avatar: u.avatar || AVATAR_DEFAULT });
     }
   }
   io.to(stanza).emit("utenti_stanza", presenti);
@@ -43,7 +44,6 @@ const GIST_ID = process.env.GIST_ID || "";
 const GH_TOKEN = process.env.GH_TOKEN || "";
 const punto = String.fromCharCode(46);
 const API_GIST = "https://api" + punto + "github" + punto + "com/gists/" + GIST_ID;
-
 
 async function caricaLingueDB() {
   if (!GIST_ID) return;
@@ -93,16 +93,17 @@ io.on("connection", (socket) => {
       salvaLingueDB();
     }
   });
-
-  socket.on("registra_e_entra", ({ nome, lingua, stanza, password, creaNuova }) => {
+/* Server.js - Parte 2 */
+  socket.on("registra_e_entra", ({ nome, lingua, avatar, stanza, password, creaNuova }) => {
     const nomeOk = (nome || "Anonimo").trim().slice(0, 15) || "Anonimo";
     const linguaOk = lingua || "it";
+    const avatarOk = (avatar || AVATAR_DEFAULT).slice(0, 4);
     const stanzaOk = (stanza || "Generale").trim().slice(0, 25) || "Generale";
     const passOk = (password || "").trim();
 
     if (creaNuova) {
       if (stanzeAttive.has(stanzaOk)) {
-        socket.emit("errore_stanza", "Esiste gi\u00E0 una stanza con questo nome.");
+        socket.emit("errore_stanza", "Esiste già una stanza con questo nome.");
         return;
       }
       stanzeAttive.set(stanzaOk, { password: passOk || null, ordine: null });
@@ -110,7 +111,7 @@ io.on("connection", (socket) => {
     } else {
       const info = stanzeAttive.get(stanzaOk);
       if (!info) {
-        socket.emit("errore_stanza", "La stanza selezionata non esiste pi\u00F9.");
+        socket.emit("errore_stanza", "La stanza selezionata non esiste più.");
         return;
       }
       if (info.password && info.password !== passOk) {
@@ -128,21 +129,22 @@ io.on("connection", (socket) => {
       id: socket.id,
       nome: nomeOk,
       lingua: linguaOk,
+      avatar: avatarOk,
       stanza: stanzaOk
     });
 
     socket.join(stanzaOk);
-    socket.emit("ingresso_confermato", { nome: nomeOk, lingua: linguaOk, stanza: stanzaOk });
+    socket.emit("ingresso_confermato", { nome: nomeOk, lingua: linguaOk, avatar: avatarOk, stanza: stanzaOk });
 
     const infoStanza = stanzeAttive.get(stanzaOk);
     socket.emit("aggiorna_ordine", infoStanza ? infoStanza.ordine : null);
 
     if (vecchia && vecchia !== stanzaOk) {
       aggiornaUtentiStanza(vecchia);
-      socket.to(vecchia).emit("avviso_stanza", `${nomeOk} ha lasciato la stanza.`);
+      socket.to(vecchia).emit("avviso_stanza", `${avatarOk} ${nomeOk} ha lasciato la stanza.`);
     }
     aggiornaUtentiStanza(stanzaOk);
-    socket.to(stanzaOk).emit("avviso_stanza", `${nomeOk} (${linguaOk.toUpperCase()}) \u00E8 entrato nella stanza.`);
+    socket.to(stanzaOk).emit("avviso_stanza", `${avatarOk} ${nomeOk} (${linguaOk.toUpperCase()}) è entrato nella stanza.`);
   });
 
   socket.on("cambia_lingua", (nuovaLingua) => {
@@ -150,7 +152,7 @@ io.on("connection", (socket) => {
     if (!u) return;
     u.lingua = nuovaLingua;
     aggiornaUtentiStanza(u.stanza);
-    socket.to(u.stanza).emit("avviso_stanza", `${u.nome} ora parla ${nuovaLingua.toUpperCase()}.`);
+    socket.to(u.stanza).emit("avviso_stanza", `${u.avatar} ${u.nome} ora parla ${nuovaLingua.toUpperCase()}.`);
   });
 
   socket.on("messaggio_universale", (pacchetto) => {
@@ -171,7 +173,7 @@ io.on("connection", (socket) => {
     if (!pacchetto.testoUniversale || pacchetto.testoUniversale.length > 250) return;
 
     ultimoInvio = adesso;
-    pacchetto.mittente = u.nome;
+    pacchetto.mittente = `${u.avatar} ${u.nome}`;
     pacchetto.linguaOrigine = u.lingua;
     pacchetto.stanza = u.stanza;
 
@@ -182,7 +184,7 @@ io.on("connection", (socket) => {
     const mittente = utentiConnessi.get(socket.id);
     const destinatario = utentiConnessi.get(pacchetto.destinatarioId);
     if (!mittente || !destinatario) {
-      socket.emit("errore_chat", "Il giocatore destinatario non \u00E8 pi\u00F9 online.");
+      socket.emit("errore_chat", "Il giocatore destinatario non è più online.");
       return;
     }
 
@@ -192,7 +194,7 @@ io.on("connection", (socket) => {
 
     ultimoInvio = adesso;
     pacchetto.mittenteId = mittente.id;
-    pacchetto.mittente = mittente.nome;
+    pacchetto.mittente = `${mittente.avatar} ${mittente.nome}`;
     pacchetto.linguaOrigine = mittente.lingua;
 
     io.to(destinatario.id).emit("nuovo_sussurro", pacchetto);
@@ -224,10 +226,10 @@ io.on("connection", (socket) => {
     const u = utentiConnessi.get(socket.id);
     if (u) {
       const stanza = u.stanza;
-      const nome = u.nome;
+      const nome = `${u.avatar || AVATAR_DEFAULT} ${u.nome}`;
       utentiConnessi.delete(socket.id);
       aggiornaUtentiStanza(stanza);
-      socket.to(stanza).emit("avviso_stanza", `${nome} \u00E8 uscito dalla chat.`);
+      socket.to(stanza).emit("avviso_stanza", `${nome} è uscito dalla chat.`);
     }
   });
 });
