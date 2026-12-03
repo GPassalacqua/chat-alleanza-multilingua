@@ -3,17 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chat Alleanza Multilingua</title>
+  <title>Chat Alleanza Multilingua - Parla con tutto il mondo</title>
+  <meta name="description" content="Scrivi nella tua lingua, gli altri leggono nella loro! Chat gratuita in tempo reale per giocatori e community internazionali.">
+  <meta property="og:title" content="Chat Alleanza Multilingua">
+  <meta property="og:description" content="Comunica senza barriere linguistiche in tempo reale. Scegli la tua lingua ed entra subito!">
+  <meta property="og:image" content="https://onrender.com">
+  <meta property="og:url" content="https://onrender.com">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="box">
-    <h2 data-ui>Chat Alleanza Multilingua</h2>
+    <div style="text-align:center; margin-bottom: 10px;">
+      <img src="logo.svg" alt="Chat Alleanza Multilingua" style="max-width: 240px; height: auto; border-radius: 12px;">
+      <h2 data-ui style="margin: 6px 0;">Chat Alleanza Multilingua</h2>
+    </div>
 
-    <div style="margin-bottom: 8px;">
-      <select id="stanza"></select>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom: 8px;">
+      <select id="stanza" style="flex:1; min-width:130px; margin-bottom:0;"></select>
       <button id="btn-nuova-stanza" type="button" style="width:auto; padding:6px 10px;" data-ui>+ Nuova Stanza</button>
-      <a href="guida.html" style="color: #38bdf8; text-decoration: none; font-size: 0.9rem; margin-left: 10px;">&#128214; <span data-ui>Guida</span></a>
+      <button id="btn-profilo" type="button" style="width:auto; padding:6px 10px; background:#475569;" data-ui>👤 Profilo</button>
+      <button id="btn-condividi" type="button" style="width:auto; padding:6px 10px; background:#16a34a;" data-ui>📢 Invita</button>
+      <a href="guida.html" style="color: #0284c7; text-decoration: none; font-size: 0.9rem; margin-left: 4px;">📖 <span data-ui>Guida</span></a>
     </div>
 
     <label for="miaLingua" data-ui>Io parlo:</label>
@@ -43,6 +55,5 @@
 
   <script src="traduttore.js"></script>
   <script src="emoji.js"></script>
-
 </body>
 </html>
