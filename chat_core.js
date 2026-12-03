@@ -1,12 +1,45 @@
-/* chat_core.js - Connessione, stanze e ingresso automatico */
+/* chat_core.js - Parte 1: Connessione, salvataggio profilo e ingresso automatico */
 const socket = io();
 window.socket = socket;
 
+const AVATAR_DEFAULT = String.fromCodePoint(0x1F91D);
+const AVATAR_DISPONIBILI = new Array(
+  { id: "af", label: String.fromCodePoint(0x1F30D), nome: "Africa" },
+  { id: "as", label: String.fromCodePoint(0x1F30F), nome: "Asia" },
+  { id: "eu", label: String.fromCodePoint(0x1F30E), nome: "Europa / Americhe" },
+  { id: "un", label: AVATAR_DEFAULT, nome: "Alleanza" }
+);
+
+function caricaProfiloSalvato() {
+  try {
+    const raw = localStorage.getItem("chatAlleanzaProfilo");
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && p.nome) return p;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function salvaProfiloLocale(profilo) {
+  try {
+    localStorage.setItem("chatAlleanzaProfilo", JSON.stringify({
+      nome: profilo.nome,
+      lingua: profilo.lingua,
+      avatar: profilo.avatar || AVATAR_DEFAULT,
+      stanza: profilo.stanza || "Generale"
+    }));
+  } catch (e) {}
+}
+
+const profiloSalvato = caricaProfiloSalvato();
+
 let mioProfilo = {
   registrato: false,
-  nome: "",
-  lingua: (typeof rilevaLinguaNatia === "function" ? rilevaLinguaNatia() : "it"),
-  stanza: "Generale"
+  nome: profiloSalvato ? profiloSalvato.nome : "",
+  lingua: profiloSalvato ? profiloSalvato.lingua : (typeof rilevaLinguaNatia === "function" ? rilevaLinguaNatia() : "it"),
+  avatar: profiloSalvato ? (profiloSalvato.avatar || AVATAR_DEFAULT) : AVATAR_DEFAULT,
+  stanza: profiloSalvato ? (profiloSalvato.stanza || "Generale") : "Generale"
 };
 
 let stanzeDisponibili = new Array();
@@ -36,57 +69,94 @@ function aggiornaTendineStanze() {
   }
 }
 
-function tentaAutoAccessoDaURL() {
+function tentaAutoAccesso() {
   if (autoAccessoEseguito || mioProfilo.registrato) return false;
+
   const params = new URLSearchParams(window.location.search);
   const nickUrl = (params.get("nick") || "").trim().slice(0, 15);
   const stanzaUrl = (params.get("stanza") || "").trim().slice(0, 25);
-  if (!nickUrl || !stanzaUrl) return false;
 
-  autoAccessoEseguito = true;
-  const esisteGia = stanzeDisponibili.some((s) => s.nome === stanzaUrl);
-  socket.emit("registra_e_entra", {
-    nome: nickUrl,
-    lingua: mioProfilo.lingua,
-    stanza: stanzaUrl,
-    password: "",
-    creaNuova: !esisteGia
-  });
-  return true;
+  if (nickUrl && stanzaUrl) {
+    autoAccessoEseguito = true;
+    const esisteGia = stanzeDisponibili.some((s) => s.nome === stanzaUrl);
+    socket.emit("registra_e_entra", {
+      nome: nickUrl,
+      lingua: mioProfilo.lingua,
+      avatar: mioProfilo.avatar,
+      stanza: stanzaUrl,
+      password: "",
+      creaNuova: !esisteGia
+    });
+    return true;
+  }
+
+  const salvato = caricaProfiloSalvato();
+  if (salvato && salvato.nome) {
+    autoAccessoEseguito = true;
+    const stanzaTarget = stanzeDisponibili.some((s) => s.nome === salvato.stanza && !s.protetta)
+      ? salvato.stanza
+      : "Generale";
+    socket.emit("registra_e_entra", {
+      nome: salvato.nome,
+      lingua: salvato.lingua || mioProfilo.lingua,
+      avatar: salvato.avatar || AVATAR_DEFAULT,
+      stanza: stanzaTarget,
+      password: "",
+      creaNuova: false
+    });
+    return true;
+  }
+
+  return false;
 }
 
 socket.on("lista_stanze", (elenco) => {
   stanzeDisponibili = elenco;
   aggiornaTendineStanze();
-  tentaAutoAccessoDaURL();
+  tentaAutoAccesso();
 });
-/* chat_core.js - Parte 2 (Modale e gestione stanze) */
-function mostraFinestraStanza(soloCambioStanza = false) {
+
+function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false) {
   const vecchio = document.getElementById("modale-registrazione");
   if (vecchio) vecchio.remove();
 
   const params = new URLSearchParams(window.location.search);
-  const nickPrecomp = (params.get("nick") || "").trim();
+  const nickPrecomp = (params.get("nick") || mioProfilo.nome || "").trim();
   const stanzaPrecomp = (params.get("stanza") || "").trim();
 
   const overlay = document.createElement("div");
   overlay.id = "modale-registrazione";
-  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center; z-index:9999;";
+  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.78); display:flex; align-items:center; justify-content:center; z-index:9999; padding:12px;";
+
+  const bottoniAvatar = AVATAR_DISPONIBILI.map((a) => {
+    const attivo = mioProfilo.avatar === a.label;
+    return `<button type="button" class="btn-scelta-avatar" data-av="${a.label}" title="${a.nome}" style="flex:1; font-size:22px; padding:6px; border-radius:8px; border:2px solid ${attivo ? "#0284c7" : "#ccc"}; background:${attivo ? "#e0f2fe" : "#f8fafc"}; cursor:pointer;">${a.label}</button>`;
+  }).join("");
 
   const bloccoNomeLingua = soloCambioStanza
     ? ""
     : `
-      <label style="display:block; margin-bottom:4px;">Nome Giocatore:</label>
+      <div style="text-align:center; margin-bottom:10px;">
+        <img src="logo.svg" alt="Logo" style="max-width:210px; border-radius:12px;">
+        <p style="font-size:0.85em; color:#475569; margin:4px 0 0;">Scrivi nella tua lingua, leggi nella tua lingua.</p>
+      </div>
+      <label style="display:block; margin-bottom:4px; font-weight:bold;">Nome Giocatore / Utente:</label>
       <input id="reg-nome" type="text" maxlength="15" value="${nickPrecomp}" placeholder="Es. LordMarco" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
-      <label style="display:block; margin-bottom:4px;">Lingua che parli:</label>
+      <label style="display:block; margin-bottom:4px; font-weight:bold;">Scegli il tuo Avatar:</label>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">${bottoniAvatar}</div>
+      <label style="display:block; margin-bottom:4px; font-weight:bold;">Lingua che parli:</label>
       <select id="reg-lingua" style="width:100%; padding:8px; margin-bottom:12px;">
         ${generaOpzioniLingueHTML()}
       </select>
     `;
 
+  const titoloModale = modificaProfilo
+    ? "Il tuo Profilo"
+    : (soloCambioStanza ? "Cambia o Crea Stanza" : "Benvenuto in Chat Alleanza");
+
   overlay.innerHTML = `
-    <div style="background:#fff; color:#111; padding:20px; border-radius:10px; max-width:350px; width:90%;">
-      <h3 style="margin-top:0;">${soloCambioStanza ? "Cambia o Crea Stanza Alleanza" : "Ingresso Chat Alleanza"}</h3>
+    <div style="background:#fff; color:#111; padding:20px; border-radius:12px; max-width:360px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+      <h3 style="margin-top:0; text-align:center;">${titoloModale}</h3>
       ${bloccoNomeLingua}
       <div style="margin-bottom:10px;">
         <label><input type="radio" name="modo-stanza" value="esistente" checked> Entra in stanza</label>
@@ -100,14 +170,27 @@ function mostraFinestraStanza(soloCambioStanza = false) {
       </div>
       <input id="reg-pass" type="password" maxlength="20" placeholder="Password stanza (opzionale)" style="width:100%; padding:8px; margin-bottom:14px; box-sizing:border-box;">
       <div style="display:flex; gap:8px;">
-        ${soloCambioStanza ? '<button id="btn-annulla-modale" type="button" style="flex:1; padding:10px;">Annulla</button>' : ""}
-        <button id="btn-entra-chat" type="button" style="flex:2; padding:10px; background:#0066cc; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Conferma</button>
+        ${(soloCambioStanza || modificaProfilo) ? '<button id="btn-annulla-modale" type="button" style="flex:1; padding:10px; background:#64748b;">Annulla</button>' : ""}
+        <button id="btn-entra-chat" type="button" style="flex:2; padding:10px; background:#0284c7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Entra nella Chat</button>
       </div>
     </div>
   `;
 
   document.body.appendChild(overlay);
   aggiornaTendineStanze();
+
+  let avatarSelezionato = mioProfilo.avatar || AVATAR_DEFAULT;
+  overlay.querySelectorAll(".btn-scelta-avatar").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      avatarSelezionato = btn.dataset.av;
+      overlay.querySelectorAll(".btn-scelta-avatar").forEach((b) => {
+        b.style.borderColor = "#ccc";
+        b.style.background = "#f8fafc";
+      });
+      btn.style.borderColor = "#0284c7";
+      btn.style.background = "#e0f2fe";
+    });
+  });
 
   const regL = document.getElementById("reg-lingua");
   if (regL) {
@@ -125,8 +208,9 @@ function mostraFinestraStanza(soloCambioStanza = false) {
     });
   });
 
-  if (soloCambioStanza) {
-    document.getElementById("btn-annulla-modale").addEventListener("click", () => {
+  const btnAnnulla = document.getElementById("btn-annulla-modale");
+  if (btnAnnulla) {
+    btnAnnulla.addEventListener("click", () => {
       if (selectStanza) selectStanza.value = mioProfilo.stanza;
       overlay.remove();
     });
@@ -135,7 +219,7 @@ function mostraFinestraStanza(soloCambioStanza = false) {
   document.getElementById("btn-entra-chat").addEventListener("click", () => {
     const nome = soloCambioStanza ? mioProfilo.nome : document.getElementById("reg-nome").value.trim();
     const lingua = soloCambioStanza ? mioProfilo.lingua : document.getElementById("reg-lingua").value;
-    if (!nome) return alert("Inserisci il nome giocatore.");
+    if (!nome) return alert("Inserisci il tuo nome.");
 
     const creaNuova = overlay.querySelector('input[name="modo-stanza"]:checked').value === "nuova";
     const stanza = creaNuova
@@ -145,12 +229,21 @@ function mostraFinestraStanza(soloCambioStanza = false) {
 
     if (!stanza) return alert("Inserisci o seleziona una stanza.");
 
-    socket.emit("registra_e_entra", { nome, lingua, stanza, password, creaNuova });
+    mioProfilo.avatar = avatarSelezionato;
+    socket.emit("registra_e_entra", { nome, lingua, avatar: avatarSelezionato, stanza, password, creaNuova });
   });
 }
 
-socket.on("ingresso_confermato", ({ nome, lingua, stanza }) => {
-  mioProfilo = { registrato: true, nome, lingua, stanza };
+socket.on("ingresso_confermato", ({ nome, lingua, avatar, stanza }) => {
+  mioProfilo = {
+    registrato: true,
+    nome,
+    lingua,
+    avatar: avatar || mioProfilo.avatar || AVATAR_DEFAULT,
+    stanza
+  };
+  salvaProfiloLocale(mioProfilo);
+
   const overlay = document.getElementById("modale-registrazione");
   if (overlay) overlay.remove();
 
@@ -169,7 +262,32 @@ socket.on("errore_stanza", (msg) => {
   }
 });
 
-if (btnNuovaStanza) btnNuovaStanza.addEventListener("click", () => mostraFinestraStanza(true));
+if (btnNuovaStanza) btnNuovaStanza.addEventListener("click", () => mostraFinestraStanza(true, false));
+
+const btnProfilo = document.getElementById("btn-profilo");
+if (btnProfilo) {
+  btnProfilo.addEventListener("click", () => mostraFinestraStanza(false, true));
+}
+
+const btnCondividi = document.getElementById("btn-condividi");
+if (btnCondividi) {
+  btnCondividi.addEventListener("click", async () => {
+    const urlInvito = `${window.location.origin}/?stanza=${encodeURIComponent(mioProfilo.stanza || "Generale")}`;
+    const testoInvito = `Unisciti alla nostra Chat Alleanza Multilingua (stanza "${mioProfilo.stanza || "Generale"}")! Tu scrivi nella tua lingua e io leggo nella mia: ${urlInvito}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Chat Alleanza Multilingua", text: testoInvito, url: urlInvito });
+        return;
+      } catch (e) {}
+    }
+    try {
+      await navigator.clipboard.writeText(testoInvito);
+      alert("Link di invito copiato negli appunti! Incollalo su WhatsApp, Telegram o nella chat del gioco.");
+    } catch (e) {
+      prompt("Copia e condividi questo link:", urlInvito);
+    }
+  });
+}
 
 if (selectStanza) {
   selectStanza.addEventListener("change", () => {
@@ -178,10 +296,17 @@ if (selectStanza) {
     if (!info) return;
     let password = "";
     if (info.protetta) {
-      password = prompt(`La stanza "${scelta}" \u00E8 protetta. Inserisci la password:`);
+      password = prompt(`La stanza "${scelta}" è protetta. Inserisci la password:`);
       if (password === null) { selectStanza.value = mioProfilo.stanza; return; }
     }
-    socket.emit("registra_e_entra", { nome: mioProfilo.nome, lingua: mioProfilo.lingua, stanza: scelta, password, creaNuova: false });
+    socket.emit("registra_e_entra", {
+      nome: mioProfilo.nome,
+      lingua: mioProfilo.lingua,
+      avatar: mioProfilo.avatar,
+      stanza: scelta,
+      password,
+      creaNuova: false
+    });
   });
 }
 
@@ -193,6 +318,7 @@ if (selectLingua) {
       if (!scelta) return;
     }
     mioProfilo.lingua = scelta;
+    salvaProfiloLocale(mioProfilo);
     if (mioProfilo.registrato) socket.emit("cambia_lingua", mioProfilo.lingua);
   });
 }
