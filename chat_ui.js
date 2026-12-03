@@ -63,8 +63,9 @@ socket.on("utenti_stanza", (listaUtenti) => {
   if (destinatarioSussurro && !listaUtenti.some((u) => u.id === destinatarioSussurro.id)) annullaSussurro();
 
   const nomiHTML = listaUtenti.map((u) => {
-    if (u.id === socket.id) return `<b>${u.nome} (${u.lingua.toUpperCase()}) [Tu]</b>`;
-    return `<span onclick="impostaSussurro('${u.id}', '${u.nome.replace(/'/g, "\\'")}')" title="Clicca per inviare un messaggio privato" style="cursor:pointer; text-decoration:underline; color:#0056b3;">${iconaMsg} ${u.nome} (${u.lingua.toUpperCase()})</span>`;
+    const av = u.avatar ? u.avatar + " " : "";
+    if (u.id === socket.id) return `<b>${av}${u.nome} (${u.lingua.toUpperCase()}) (Tu)</b>`;
+    return `<span onclick="impostaSussurro('${u.id}', '${u.nome.replace(/'/g, "\\'")}')" title="Clicca per inviare un messaggio privato" style="cursor:pointer; text-decoration:underline; color:#0056b3;">${iconaMsg} ${av}${u.nome} (${u.lingua.toUpperCase()})</span>`;
   });
 
   altriUtentiPresenti = listaUtenti.length > 1;
@@ -149,5 +150,5 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   applicaTema();
-  if (!tentaAutoAccessoDaURL()) mostraFinestraStanza(false);
+  if (!tentaAutoAccesso()) mostraFinestraStanza(false);
 });
