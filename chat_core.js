@@ -4,9 +4,9 @@ window.socket = socket;
 
 const AVATAR_DEFAULT = String.fromCodePoint(0x1F91D);
 const AVATAR_DISPONIBILI = new Array(
-  { id: "af", label: String.fromCodePoint(0x1F30D), nome: "Africa" },
-  { id: "as", label: String.fromCodePoint(0x1F30F), nome: "Asia" },
-  { id: "eu", label: String.fromCodePoint(0x1F30E), nome: "Europa / Americhe" },
+  { id: "af", label: String.fromCodePoint(0x1F9D1, 0x1F3FF), nome: "Africa" },
+  { id: "as", label: String.fromCodePoint(0x1F9D1, 0x1F3FB), nome: "Asia" },
+  { id: "eu", label: String.fromCodePoint(0x1F9D1, 0x1F3FD), nome: "Europa / Americhe" },
   { id: "un", label: AVATAR_DEFAULT, nome: "Alleanza" }
 );
 
@@ -137,7 +137,39 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
     ? ""
     : `
       <div style="text-align:center; margin-bottom:10px;">
-        <img src="logo.svg" alt="Logo" style="max-width:210px; border-radius:12px;">
+        <svg viewBox="0 0 360 140" style="width: 210px; height: 84px; border-radius: 12px; background: #e0f2fe; display: block; margin: 0 auto;">
+  <g transform="translate(75, 78)">
+    <path d="M -24 45 C -24 20 24 20 24 45 Z" fill="#f59e0b"/>
+    <circle cx="0" cy="-8" r="18" fill="#5c3824"/>
+    <path d="M -17 -12 C -17 -26 17 -26 17 -12 Z" fill="#1f2937"/>
+    <circle cx="-6" cy="-8" r="2" fill="#ffffff"/>
+    <circle cx="6" cy="-8" r="2" fill="#ffffff"/>
+    <path d="M -5 -1 Q 0 4 5 -1" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(180, 72)">
+    <path d="M -26 52 C -26 24 26 24 26 52 Z" fill="#ef4444"/>
+    <circle cx="0" cy="-6" r="19" fill="#f3c69f"/>
+    <path d="M -19 -10 C -18 -27 18 -27 19 -10 Z" fill="#111827"/>
+    <path d="M -8 -7 Q -5 -9 -2 -7" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M 2 -7 Q 5 -9 8 -7" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M -5 1 Q 0 6 5 1" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(285, 78)">
+    <path d="M -24 45 C -24 20 24 20 24 45 Z" fill="#2563eb"/>
+    <circle cx="0" cy="-8" r="18" fill="#fbd3b6"/>
+    <path d="M -17 -12 C -15 -27 15 -27 17 -12 Z" fill="#b45309"/>
+    <circle cx="-6" cy="-8" r="2" fill="#1e3a8a"/>
+    <circle cx="6" cy="-8" r="2" fill="#1e3a8a"/>
+    <path d="M -5 -1 Q 0 4 5 -1" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(180, 22)">
+    <rect x="-36" y="-14" width="72" height="24" rx="12" fill="#0284c7"/>
+    <polygon points="-6,10 6,10 0,17" fill="#0284c7"/>
+    <circle cx="-14" cy="-2" r="3" fill="#ffffff"/>
+    <circle cx="0" cy="-2" r="3" fill="#ffffff"/>
+    <circle cx="14" cy="-2" r="3" fill="#ffffff"/>
+  </g>
+</svg>
         <p style="font-size:0.85em; color:#475569; margin:4px 0 0;">Scrivi nella tua lingua, leggi nella tua lingua.</p>
       </div>
       <label style="display:block; margin-bottom:4px; font-weight:bold;">Nome Giocatore / Utente:</label>
