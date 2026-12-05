@@ -1,4 +1,4 @@
-/* Server.js - Parte 1 */
+/* server.js - Parte 1: Avvio, stanze e archivio utenti registrati */
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -14,6 +14,45 @@ app.use(express.static(__dirname));
 const utentiConnessi = new Map();
 const stanzeAttive = new Map();
 stanzeAttive.set("Generale", { password: null, ordine: null });
+
+const utentiRegistrati = new Map();
+const GIST_ID = process.env.GIST_ID || "";
+const GH_TOKEN = process.env.GH_TOKEN || "";
+const punto = String.fromCharCode(46);
+const API_GIST = "https://api" + punto + "github" + punto + "com/gists/" + GIST_ID;
+
+async function caricaUtentiDB() {
+  if (!GIST_ID) return;
+  try {
+    const r = await fetch(API_GIST, { headers: { "User-Agent": "ChatAlleanza" } });
+    const dati = await r.json();
+    const testo = dati.files && dati.files["utenti.json"] ? dati.files["utenti.json"].content.trim() : "";
+    if (!testo) return;
+    const obj = JSON.parse(testo);
+    for (const [k, v] of Object.entries(obj)) {
+      utentiRegistrati.set(k.toLowerCase(), v);
+    }
+  } catch (e) { console.log("Errore caricamento utenti:", e.message); }
+}
+
+async function salvaUtentiDB() {
+  if (!GIST_ID || !GH_TOKEN) return;
+  try {
+    const obj = Object.fromEntries(utentiRegistrati);
+    await fetch(API_GIST, {
+      method: "PATCH",
+      headers: {
+        "Authorization": "Bearer " + GH_TOKEN,
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "ChatAlleanza",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ files: { "utenti.json": { content: JSON.stringify(obj) } } })
+    });
+  } catch (e) { console.log("Errore salvataggio utenti:", e.message); }
+}
+
+caricaUtentiDB();
 
 function inviaListaStanze(target = io) {
   const elenco = Array.from(stanzeAttive.entries()).map(([nome, info]) => ({
@@ -38,75 +77,43 @@ function aggiornaUtentiStanza(stanza) {
     inviaListaStanze();
   }
 }
-
-let lingueExtraServer = new Array();
-const GIST_ID = process.env.GIST_ID || "";
-const GH_TOKEN = process.env.GH_TOKEN || "";
-const punto = String.fromCharCode(46);
-const API_GIST = "https://api" + punto + "github" + punto + "com/gists/" + GIST_ID;
-
-async function caricaLingueDB() {
-  if (!GIST_ID) return;
-  try {
-    const r = await fetch(API_GIST, { headers: { "User-Agent": "ChatAlleanza" } });
-    const dati = await r.json();
-    const testo = dati.files && dati.files["lingue.json"] ? dati.files["lingue.json"].content.trim() : "";
-    if (!testo) return;
-    const lista = JSON.parse(testo);
-    if (Array.isArray(lista)) lingueExtraServer = lista;
-  } catch (e) { console.log("Errore caricamento lingue:", e.message); }
-}
-
-async function salvaLingueDB() {
-  if (!GIST_ID || !GH_TOKEN) return;
-  try {
-    const r = await fetch(API_GIST, {
-      method: "PATCH",
-      headers: {
-        "Authorization": "Bearer " + GH_TOKEN,
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "ChatAlleanza",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ files: { "lingue.json": { content: JSON.stringify(lingueExtraServer) } } })
-    });
-    if (!r.ok) console.log("Errore GitHub salvataggio:", r.status);
-  } catch (e) { console.log("Errore salvataggio lingue:", e.message); }
-}
-
-caricaLingueDB();
-
+/* server.js - Parte 2: Connessioni, verifica password utente e messaggi */
 io.on("connection", (socket) => {
   let ultimoInvio = 0;
   inviaListaStanze(socket);
-  socket.emit("aggiorna_lingue_extra", lingueExtraServer);
 
-  socket.on("nuova_lingua_globale", (dati) => {
-    if (!dati || !dati.code || !dati.nome) return;
-    const code = String(dati.code).trim().toLowerCase();
-    const nome = String(dati.nome).trim().slice(0, 25);
-    if (!/^[a-z]{2,5}$/.test(code) || !nome) return;
-    const nomeNorm = nome.toLowerCase();
-    if (!lingueExtraServer.some((l) => l.code === code || l.nome.toLowerCase() === nomeNorm)) {
-      lingueExtraServer.push({ code, nome });
-      io.emit("aggiorna_lingue_extra", lingueExtraServer);
-      salvaLingueDB();
+  socket.on("registra_e_entra", ({ nome, userPass, lingua, avatar, stanza, password, creaNuova }) => {
+    const nomeOk = (nome || "").trim().slice(0, 15);
+    if (!nomeOk) {
+      socket.emit("errore_stanza", "Inserisci un nickname valido.");
+      return;
     }
-  });
-/* Server.js - Parte 2 */
-  socket.on("registra_e_entra", ({ nome, lingua, avatar, stanza, password, creaNuova }) => {
-    const nomeOk = (nome || "Anonimo").trim().slice(0, 15) || "Anonimo";
+
+    const chiaveUtente = nomeOk.toLowerCase();
+    const uPassOk = (userPass || "").trim();
+
+    if (utentiRegistrati.has(chiaveUtente)) {
+      const salvato = utentiRegistrati.get(chiaveUtente);
+      if (salvato.pass && salvato.pass !== uPassOk) {
+        socket.emit("errore_stanza", "Password personale errata per questo nickname.");
+        return;
+      }
+    } else if (uPassOk) {
+      utentiRegistrati.set(chiaveUtente, { nome: nomeOk, pass: uPassOk });
+      salvaUtentiDB();
+    }
+
     const linguaOk = lingua || "it";
     const avatarOk = (avatar || AVATAR_DEFAULT).slice(0, 4);
     const stanzaOk = (stanza || "Generale").trim().slice(0, 25) || "Generale";
-    const passOk = (password || "").trim();
+    const passStanzaOk = (password || "").trim();
 
     if (creaNuova) {
       if (stanzeAttive.has(stanzaOk)) {
         socket.emit("errore_stanza", "Esiste già una stanza con questo nome.");
         return;
       }
-      stanzeAttive.set(stanzaOk, { password: passOk || null, ordine: null });
+      stanzeAttive.set(stanzaOk, { password: passStanzaOk || null, ordine: null });
       inviaListaStanze();
     } else {
       const info = stanzeAttive.get(stanzaOk);
@@ -114,7 +121,7 @@ io.on("connection", (socket) => {
         socket.emit("errore_stanza", "La stanza selezionata non esiste più.");
         return;
       }
-      if (info.password && info.password !== passOk) {
+      if (info.password && info.password !== passStanzaOk) {
         socket.emit("errore_stanza", "Password errata per questa stanza.");
         return;
       }
@@ -134,7 +141,13 @@ io.on("connection", (socket) => {
     });
 
     socket.join(stanzaOk);
-    socket.emit("ingresso_confermato", { nome: nomeOk, lingua: linguaOk, avatar: avatarOk, stanza: stanzaOk });
+    socket.emit("ingresso_confermato", {
+      nome: nomeOk,
+      userPass: uPassOk,
+      lingua: linguaOk,
+      avatar: avatarOk,
+      stanza: stanzaOk
+    });
 
     const infoStanza = stanzeAttive.get(stanzaOk);
     socket.emit("aggiorna_ordine", infoStanza ? infoStanza.ordine : null);
@@ -158,7 +171,6 @@ io.on("connection", (socket) => {
   socket.on("messaggio_universale", (pacchetto) => {
     const u = utentiConnessi.get(socket.id);
     if (!u) return;
-
     let presenti = 0;
     for (const item of utentiConnessi.values()) {
       if (item.stanza === u.stanza) presenti++;
@@ -167,16 +179,13 @@ io.on("connection", (socket) => {
       socket.emit("errore_chat", "Nessun altro nella stanza: messaggio non inviato.");
       return;
     }
-
     const adesso = Date.now();
     if (adesso - ultimoInvio < 1000) return;
     if (!pacchetto.testoUniversale || pacchetto.testoUniversale.length > 250) return;
-
     ultimoInvio = adesso;
     pacchetto.mittente = `${u.avatar} ${u.nome}`;
     pacchetto.linguaOrigine = u.lingua;
     pacchetto.stanza = u.stanza;
-
     socket.to(u.stanza).emit("nuovo_messaggio", pacchetto);
   });
 
@@ -187,16 +196,13 @@ io.on("connection", (socket) => {
       socket.emit("errore_chat", "Il giocatore destinatario non è più online.");
       return;
     }
-
     const adesso = Date.now();
     if (adesso - ultimoInvio < 1000) return;
     if (!pacchetto.testoUniversale || pacchetto.testoUniversale.length > 250) return;
-
     ultimoInvio = adesso;
     pacchetto.mittenteId = mittente.id;
     pacchetto.mittente = `${mittente.avatar} ${mittente.nome}`;
     pacchetto.linguaOrigine = mittente.lingua;
-
     io.to(destinatario.id).emit("nuovo_sussurro", pacchetto);
   });
 
@@ -205,14 +211,12 @@ io.on("connection", (socket) => {
     if (!u) return;
     const info = stanzeAttive.get(u.stanza);
     if (!info) return;
-
     if (!pacchetto || !pacchetto.testoUniversale) {
       info.ordine = null;
       io.to(u.stanza).emit("aggiorna_ordine", null);
       socket.to(u.stanza).emit("avviso_stanza", `${u.nome} ha rimosso l'ordine fissato.`);
       return;
     }
-
     info.ordine = {
       autore: u.nome,
       testoUniversale: pacchetto.testoUniversale.slice(0, 200),

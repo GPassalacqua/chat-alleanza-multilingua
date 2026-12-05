@@ -1,4 +1,4 @@
-/* Ui-traduttore */
+/* ui-traduttore.js - Lingua permanente (localStorage) vs singola sessione (sessionStorage) */
 
 (function () {
   const CACHE_KEY = "chat_ui_traduzioni_v1";
@@ -12,8 +12,12 @@
   }
 
   function rilevaLinguaNatia() {
+    const temp = sessionStorage.getItem("linguaSessioneTemp");
+    if (temp) return temp.toLowerCase();
+
     const salvata = localStorage.getItem("miaLinguaScelta");
     if (salvata) return salvata.toLowerCase();
+
     const nav = (navigator.language || navigator.userLanguage || "it").split("-")[0].toLowerCase();
     return /^[a-z]{2,5}$/.test(nav) ? nav : "it";
   }
@@ -41,9 +45,14 @@
     return testo;
   }
 
-  async function applicaLinguaInterfaccia(lingua) {
+  async function applicaLinguaInterfaccia(lingua, soloSessione = false) {
     const target = (lingua || rilevaLinguaNatia()).toLowerCase();
-    localStorage.setItem("miaLinguaScelta", target);
+    if (soloSessione) {
+      sessionStorage.setItem("linguaSessioneTemp", target);
+    } else {
+      localStorage.setItem("miaLinguaScelta", target);
+      sessionStorage.removeItem("linguaSessioneTemp");
+    }
 
     const elementi = document.querySelectorAll("[data-ui]");
     for (const el of elementi) {
@@ -69,16 +78,13 @@
     const lingua = rilevaLinguaNatia();
     const sel = document.getElementById("miaLingua");
     if (sel) {
-      if ([...sel.options].some((o) => o.value === lingua)) {
-        sel.value = lingua;
-      }
+      sel.value = lingua;
       sel.addEventListener("change", () => {
-        if (sel.value && sel.value !== "__altra__") {
-          applicaLinguaInterfaccia(sel.value);
+        if (sel.value) {
+          applicaLinguaInterfaccia(sel.value, true);
         }
       });
     }
-    applicaLinguaInterfaccia(lingua);
+    applicaLinguaInterfaccia(lingua, Boolean(sessionStorage.getItem("linguaSessioneTemp")));
   });
 })();
-
