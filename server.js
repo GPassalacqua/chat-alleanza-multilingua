@@ -127,6 +127,17 @@ io.on("connection", (socket) => {
       }
     }
 
+    for (const [oldId, u] of utentiConnessi.entries()) {
+      if (oldId !== socket.id && u.nome.toLowerCase() === chiaveUtente) {
+        const oldSocket = io.sockets.sockets.get(oldId);
+        if (oldSocket) {
+          oldSocket.emit("errore_chat", "Connessione chiusa: hai aperto la chat in un'altra finestra.");
+          oldSocket.disconnect(true);
+        }
+        utentiConnessi.delete(oldId);
+      }
+    }
+
     const vecchia = utentiConnessi.get(socket.id)?.stanza;
     socket.rooms.forEach((r) => {
       if (r !== socket.id) socket.leave(r);
