@@ -2,89 +2,56 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chat Alleanza Multilingua - Parla con tutto il mondo</title>
-  <meta name="description" content="Scrivi nella tua lingua, gli altri leggono nella loro! Chat gratuita in tempo reale per giocatori e community internazionali.">
-  <meta property="og:title" content="Chat Alleanza Multilingua">
-  <meta property="og:description" content="Comunica senza barriere linguistiche in tempo reale. Scegli la tua lingua ed entra subito!">
-  <meta property="og:image" content="https://onrender.com">
-  <meta property="og:url" content="https://onrender.com">
-  <meta property="og:type" content="website">
-  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Chat Alleanza Multilingua</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="box">
-    <div style="text-align:center; margin-bottom: 10px;">
-      <svg viewBox="0 0 360 140" style="max-width: 240px; height: auto; border-radius: 12px; background: linear-gradient(135deg, #e0f2fe, #f0fdf4);">
-  <g transform="translate(75, 78)">
-    <path d="M-24,45 C-24,20 24,20 24,45 Z" fill="#f59e0b"/>
-    <circle cx="0" cy="-8" r="18" fill="#5c3824"/>
-    <path d="M-16,-14 C-18,-26 18,-26 16,-14 C18,-20 -18,-20 -16,-14 Z" fill="#1f2937"/>
-    <circle cx="-6" cy="-9" r="2" fill="#fff"/>
-    <circle cx="6" cy="-9" r="2" fill="#fff"/>
-    <path d="M-5,-2 Q0,3 5,-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-  </g>
-  <g transform="translate(180, 72)">
-    <path d="M-26,52 C-26,24 26,24 26,52 Z" fill="#ef4444"/>
-    <circle cx="0" cy="-6" r="19" fill="#f3c69f"/>
-    <path d="M-19,-10 C-18,-27 18,-27 19,-10 C12,-18 -12,-18 -19,-10 Z" fill="#111827"/>
-    <path d="M-8,-7 Q-5,-9 -2,-7" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M2,-7 Q5,-9 8,-7" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M-5,0 Q0,5 5,0" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round"/>
-  </g>
-  <g transform="translate(285, 78)">
-    <path d="M-24,45 C-24,20 24,20 24,45 Z" fill="#2563eb"/>
-    <circle cx="0" cy="-8" r="18" fill="#fbd3b6"/>
-    <path d="M-17,-12 C-15,-27 15,-27 17,-12 C10,-19 -10,-19 -17,-12 Z" fill="#b45309"/>
-    <circle cx="-6" cy="-9" r="2" fill="#1e3a8a"/>
-    <circle cx="6" cy="-9" r="2" fill="#1e3a8a"/>
-    <path d="M-5,-2 Q0,3 5,-2" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
-  </g>
-  <g transform="translate(180, 22)">
-    <rect x="-50" y="-14" width="100" height="24" rx="12" fill="#0284c7"/>
-    <polygon points="-6,10 6,10 0,16" fill="#0284c7"/>
-    <text x="0" y="2" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">HELLO • CIAO</text>
-  </g>
-</svg>
-
-      <h2 data-ui style="margin: 6px 0;">Chat Alleanza Multilingua</h2>
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+      <img src="logo.svg" alt="Logo" style="width:36px; height:36px;">
+      <h2 style="margin:0; font-size:1.2em;" data-ui>Chat Alleanza Multilingua</h2>
     </div>
 
-    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom: 8px;">
-      <select id="stanza" style="flex:1; min-width:130px; margin-bottom:0;"></select>
-      <button id="btn-nuova-stanza" type="button" style="width:auto; padding:6px 10px;" data-ui>+ Nuova Stanza</button>
-      <button id="btn-profilo" type="button" style="width:auto; padding:6px 10px; background:#475569;" data-ui>&#128100; Profilo</button>
-      <button id="btn-condividi" type="button" style="width:auto; padding:6px 10px; background:#16a34a;" data-ui>&#128226; Invita</button>
-      <a href="guida.html" style="color: #0284c7; text-decoration: none; font-size: 0.9rem; margin-left: 4px;">&#128214; <span data-ui>Guida</span></a>
+    <div class="barra-azioni">
+      <button type="button" id="btn-nuova-stanza" data-ui>+ Nuova Stanza</button>
+      <button type="button" id="btn-profilo" data-ui>Profilo</button>
+      <button type="button" id="btn-condividi" data-ui>Invita</button>
+      <a href="guida.html" style="background:#64748b; color:#fff;" data-ui>Guida</a>
     </div>
 
-    <label for="miaLingua" data-ui>Io parlo:</label>
-    <select id="miaLingua">
-      <option value="it">Italiano</option>
-      <option value="en">Inglese</option>
-      <option value="es">Spagnolo</option>
-      <option value="fr">Francese</option>
-    </select>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:140px;">
+        <label for="stanza" style="font-size:0.85em; font-weight:bold;" data-ui>Stanza:</label>
+        <select id="stanza"></select>
+      </div>
+      <div style="flex:1; min-width:140px;">
+        <label for="miaLingua" style="font-size:0.85em; font-weight:bold;" data-ui>Io parlo:</label>
+        <select id="miaLingua"></select>
+      </div>
+    </div>
 
     <div id="chatBox"></div>
-    <div id="barraEmoji" style="margin-bottom: 6px;"></div>
 
-    <div style="display:flex; gap:6px;">
-      <input id="msgInput" type="text" data-ui-ph placeholder="Scrivi un messaggio..." style="margin-bottom:0;">
-      <button id="btnInvia" type="button" style="width:auto; padding:8px 16px;" data-ui>Invia</button>
+    <div id="barraEmoji" style="margin-bottom:6px;"></div>
+
+    <div class="riga-invio">
+      <input type="text" id="msgInput" maxlength="250" placeholder="Scrivi un messaggio...">
+      <button type="button" id="btnInvia" data-ui>Invia</button>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="lingue.js"></script>
+  <script src="traduttore.js"></script>
   <script src="ui-traduttore.js"></script>
-
+  <script src="emoji.js"></script>
+  <script src="chat_identita.js"></script>
+  <script src="chat_amici.js"></script>
+  <script src="chat_avvio.js"></script>
+  <script src="chat_modale.js"></script>
   <script src="chat_core.js"></script>
   <script src="chat_messaggi.js"></script>
   <script src="chat_ui.js"></script>
-
-  <script src="traduttore.js"></script>
-  <script src="emoji.js"></script>
 </body>
 </html>

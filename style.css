@@ -1,16 +1,105 @@
-body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 20px; }
-.box { max-width: 450px; margin: auto; background: #fff; padding: 15px; border-radius: 8px; }
-#chatBox { height: 220px; border: 1px solid #ccc; overflow-y: auto; padding: 10px; margin: 10px 0; background: #fafafa; }
-select, input { width: 100%; padding: 8px; margin-bottom: 8px; box-sizing: border-box; }
-button { width: 100%; padding: 10px; background: #007bff; color: #fff; border: none; cursor: pointer; }
-input:not([type="radio"]):not([type="checkbox"]), select {
-  width: 100%;
-  padding: 8px;
-  margin-bottom: 8px;
-  box-sizing: border-box;
+/* style.css - Layout responsive per PC e smartphone */
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f9;
+  margin: 0;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
 }
-input[type="radio"], input[type="checkbox"] {
+
+.box {
+  width: 100%;
+  max-width: 540px;
+  background: #fff;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.barra-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.barra-azioni button,
+.barra-azioni a {
+  width: auto;
+  flex: 1 1 auto;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  text-align: center;
+  text-decoration: none;
+}
+
+#chatBox {
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: 45dvh;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  overflow-y: auto;
+  padding: 10px;
+  margin: 8px 0;
+  background: #fafafa;
+  word-wrap: break-word;
+}
+
+#chatBox p { margin: 6px 0; line-height: 1.4; }
+
+input:not([type="radio"]):not([type="checkbox"]),
+select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
   width: auto;
   margin-right: 4px;
 }
 
+button {
+  width: 100%;
+  padding: 11px;
+  font-size: 15px;
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.riga-invio {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.riga-invio input { margin-bottom: 0; flex: 1; }
+.riga-invio button { width: auto; padding: 10px 16px; }
+
+@media (max-width: 600px) {
+  body { padding: 0; }
+  .box {
+    max-width: 100%;
+    min-height: 100dvh;
+    border-radius: 0;
+    padding: 10px;
+  }
+  #chatBox { max-height: none; }
+}
